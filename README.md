@@ -1,6 +1,5 @@
 # SmolVLM real-time camera demo
 
-![demo](./thumbnail.png)
 [![SmolVLM Realtime Tutorial](assets/neutts_thumbnail.png)](https://youtu.be/Rt5YfEzBcWU)
 
 This repository is a simple demo for how to use llama.cpp server with SmolVLM 500M to get real-time object detection
