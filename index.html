@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Surveillance System</title>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --dark-bg: #0a0a20;
+            --grid-color: rgba(0, 243, 255, 0.1);
+        }
+
+        @keyframes gridAnimation {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue); }
+            50% { text-shadow: 0 0 20px var(--neon-blue), 0 0 30px var(--neon-blue); }
+            100% { text-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue); }
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: var(--dark-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridAnimation 15s linear infinite;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite;
+            margin-bottom: 30px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 480px;
+            perspective: 1000px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        #videoFeed {
+            width: 100%;
+            height: 360px;
+            border: 2px solid var(--neon-blue);
+            border-radius: 8px;
+            box-shadow: 0 0 20px var(--neon-blue);
+            transform: rotateX(5deg);
+            transition: transform 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        #videoFeed:hover {
+            transform: rotateX(0deg) scale(1.02);
+        }
+
+        .controls, .io-areas {
+            background: rgba(10, 10, 32, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--neon-blue);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .io-areas {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        textarea, input {
+            background: rgba(0, 243, 255, 0.05);
+            border: 1px solid var(--neon-blue);
+            color: white;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        #startButton {
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 12px 30px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        #startButton:hover {
+            background: var(--neon-blue);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        #startButton.stop {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+        }
+
+        #startButton.stop:hover {
+            background: var(--neon-pink);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        select {
+            background: rgba(0, 243, 255, 0.05);
+            border: 1px solid var(--neon-blue);
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .alarm {
+            animation: danger 1s infinite;
+        }
+
+        @keyframes danger {
+            0% { border-color: var(--neon-pink); box-shadow: 0 0 30px var(--neon-pink); }
+            50% { border-color: #ff0000; box-shadow: 0 0 50px #ff0000; }
+            100% { border-color: var(--neon-pink); box-shadow: 0 0 30px var(--neon-pink); }
+        }
+
+        .danger-alert {
+            color: var(--neon-pink);
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: glow 1s ease-in-out infinite;
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--neon-blue);
+            top: 0;
+            left: 0;
+            animation: scan 2s linear infinite;
+            box-shadow: 0 0 15px var(--neon-blue);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        #canvas {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 1px;
+            height: 1px;
+            top: -9999px;
+            left: -9999px;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <h1>AI Surveillance System</h1>
+
+    <div class="video-container">
+        <div class="status-indicator"></div>
+        <div class="scanner-line"></div>
+        <video id="videoFeed" autoplay playsinline></video>
+        <canvas id="canvas"></canvas>
+    </div>
+    <div id="dangerAlert" class="danger-alert">⚠️ THREAT DETECTED - INITIATING SECURITY PROTOCOL ⚠️</div>
+
+    <div class="io-areas">
+        <div>
+            <label for="baseURL">Base API:</label><br>
+            <input id="baseURL" name="Instruction" value="http://localhost:8080"></textarea>
+        </div>
+        <div>
+            <label for="instructionText">Instruction:</label><br>
+            <textarea id="instructionText" style="height: 2em; width: 40em" name="Instruction"></textarea>
+        </div>
+        <div>
+            <label for="responseText">Response:</label><br>
+            <textarea id="responseText" style="height: 2em; width: 40em" name="Response" readonly placeholder="Server response will appear here..."></textarea>
+        </div>
+    </div>
+
+    <div class="controls">
+        <label for="intervalSelect">Interval between 2 requests:</label>
+        <select id="intervalSelect" name="Interval between 2 requests">
+            <option value="100">100ms</option>
+            <option value="250">250ms</option>
+            <option value="500" selected>500ms</option>
+            <option value="1000">1s</option>
+            <option value="2000">2s</option>
+			<option value="5000">5s</option>
+        </select>
+        <button id="startButton" class="start">Start</button>
+    </div>
+
+    <script>
+        const video = document.getElementById('videoFeed');
+        const canvas = document.getElementById('canvas');
+        const baseURL = document.getElementById('baseURL');
+        const instructionText = document.getElementById('instructionText');
+        const responseText = document.getElementById('responseText');
+        const intervalSelect = document.getElementById('intervalSelect');
+        const startButton = document.getElementById('startButton');
+        const dangerAlert = document.getElementById('dangerAlert');
+        const alarmSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+        
+        let stream;
+        let intervalId;
+        let isProcessing = false;
+        let isAlarmActive = false;
+
+        instructionText.value = "Describe what do you see?"; // default instruction
+
+        // Returns response text (string)
+        async function sendChatCompletionRequest(instruction, imageBase64URL) {
+            const response = await fetch(`${baseURL.value}/v1/chat/completions`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    max_tokens: 100,
+                    messages: [
+                        { role: 'user', content: [
+                            { type: 'text', text: instruction },
+                            { type: 'image_url', image_url: {
+                                url: imageBase64URL,
+                            } }
+                        ] },
+                    ]
+                })
+            });
+            if (!response.ok) {
+                const errorData = await response.text();
+                return `Server error: ${response.status} - ${errorData}`;
+            }
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        // 1. Ask for camera permission on load
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                video.srcObject = stream;
+                responseText.value = "Camera access granted. Ready to start.";
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                responseText.value = `Error accessing camera: ${err.name} - ${err.message}. Please ensure permissions are granted and you are on HTTPS or localhost.`;
+                alert(`Error accessing camera: ${err.name}. Make sure you've granted permission and are on HTTPS or localhost.`);
+            }
+        }
+
+        function captureImage() {
+            if (!stream || !video.videoWidth) {
+                console.warn("Video stream not ready for capture.");
+                return null;
+            }
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.8); // Use JPEG for smaller size, 0.8 quality
+        }
+
+        function triggerAlarm() {
+            if (!isAlarmActive) {
+                isAlarmActive = true;
+                video.classList.add('alarm');
+                dangerAlert.style.display = 'block';
+                alarmSound.loop = true;
+                alarmSound.play();
+            }
+        }
+
+        function stopAlarm() {
+            if (isAlarmActive) {
+                isAlarmActive = false;
+                video.classList.remove('alarm');
+                dangerAlert.style.display = 'none';
+                alarmSound.pause();
+                alarmSound.currentTime = 0;
+            }
+        }
+
+        async function sendData() {
+            if (!isProcessing) return; // Ensure we don't have overlapping requests if processing takes longer than interval
+
+            const instruction = instructionText.value;
+            const imageBase64URL = captureImage();
+
+            if (!imageBase64URL) {
+                responseText.value = "Failed to capture image. Stream might not be active.";
+                // Optionally stop processing if image capture fails consistently
+                // handleStop();
+                return;
+            }
+
+            const payload = {
+                instruction: instruction,
+                imageBase64URL: imageBase64URL
+            };
+
+            try {
+                const response = await sendChatCompletionRequest(payload.instruction, payload.imageBase64URL);
+                responseText.value = response;
+                
+                // Check for dangerous objects in the response
+                const dangerousTerms = ['knife', 'gun', 'weapon', 'blade', 'firearm'];
+                const lowerResponse = response.toLowerCase();
+                
+                if (dangerousTerms.some(term => lowerResponse.includes(term))) {
+                    triggerAlarm();
+                } else {
+                    stopAlarm();
+                }
+            } catch (error) {
+                console.error('Error sending data:', error);
+                responseText.value = `Error: ${error.message}`;
+            }
+        }
+
+        function handleStart() {
+            if (!stream) {
+                responseText.value = "Camera not available. Cannot start.";
+                alert("Camera not available. Please grant permission first.");
+                return;
+            }
+            isProcessing = true;
+            startButton.textContent = "Stop";
+            startButton.classList.remove('start');
+            startButton.classList.add('stop');
+
+            instructionText.disabled = true;
+            intervalSelect.disabled = true;
+
+            responseText.value = "Processing started...";
+
+            const intervalMs = parseInt(intervalSelect.value, 10);
+            
+            // Initial immediate call
+            sendData(); 
+            
+            // Then set interval
+            intervalId = setInterval(sendData, intervalMs);
+        }
+
+        function handleStop() {
+            isProcessing = false;
+            if (intervalId) {
+                clearInterval(intervalId);
+                intervalId = null;
+            }
+            startButton.textContent = "Start";
+            startButton.classList.remove('stop');
+            startButton.classList.add('start');
+
+            instructionText.disabled = false;
+            intervalSelect.disabled = false;
+            stopAlarm();
+            if (responseText.value.startsWith("Processing started...")) {
+                responseText.value = "Processing stopped.";
+            }
+        }
+
+        startButton.addEventListener('click', () => {
+            if (isProcessing) {
+                handleStop();
+            } else {
+                handleStart();
+            }
+        });
+
+        // Initialize camera when the page loads
+        window.addEventListener('DOMContentLoaded', initCamera);
+
+        // Optional: Stop stream when page is closed/navigated away to release camera
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            if (intervalId) {
+                clearInterval(intervalId);
+            }
+        });
+
+    </script>
+</body>
+</html>
