@@ -1,6 +1,7 @@
 # SmolVLM real-time camera demo
 
-![demo](./demo.png)
+![demo](./thumbnail.png)
+[![SmolVLM Realtime Tutorial](assets/neutts_thumbnail.png)](https://youtu.be/Rt5YfEzBcWU)
 
 This repository is a simple demo for how to use llama.cpp server with SmolVLM 500M to get real-time object detection
 
@@ -13,3 +14,7 @@ This repository is a simple demo for how to use llama.cpp server with SmolVLM 50
 3. Open `index.html`
 4. Optionally change the instruction (for example, make it returns JSON)
 5. Click on "Start" and enjoy
+
+Do subscribe to my youtube channel for more such releases! - https://www.youtube.com/@TheOracleGuy_AI
+
+**Built with ❤️ by The Oracle Guy**
